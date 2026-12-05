@@ -1,0 +1,68 @@
+name: fish-audio
+version: "1.2.1"
+manifest_version: 2
+requires_hermes: ">=0.21.0"
+description: "Fish Audio TTS & STT provider plugin (tts.provider: fish, stt.provider: fish): supports S3 Pro / S3 Pro Free / S2.1 Pro / Drama 3, custom reference_id voices, automatic [bracket] audio-tag enrichment via auxiliary LLM, native Ogg/Opus voice notes, streaming PCM, and Transcribe 2 Pro ASR via https://api.fish.audio."
+author: "Xiaoxing (for Slowhy)"
+license: MIT
+kind: backend
+tags:
+  - tts
+  - stt
+  - asr
+  - voice
+  - fish-audio
+requires_env:
+  - name: FISH_API_KEY
+    description: "Fish Audio API key for POST /v1/tts, POST /v1/asr, and GET /model"
+    url: https://fish.audio/app/api-keys
+    secret: true
+config_keys:
+  - tts.fish
+  - stt.fish
+  - auxiliary.fish_audio_tags
+config_schema:
+  base_url:
+    type: str
+    default: "https://api.fish.audio"
+    description: "Fish Audio API base URL (override for proxies or local mocks)."
+  tts_model:
+    type: str
+    default: "s3-pro"
+    description: "Default Fish Audio TTS model header (s3-pro, s3-pro-free, s2.1-pro, s2.1-pro-free, s2-pro, s1, drama-3)."
+  stt_model:
+    type: str
+    default: "transcribe-2-pro"
+    description: "Default Fish Audio ASR model header (transcribe-2-pro, transcribe-1-pro, transcribe-1)."
+  reference_id:
+    type: str
+    default: ""
+    description: "Optional Fish Audio voice model ID (leave empty for model default voice)."
+  latency:
+    type: str
+    default: "balanced"
+    description: "TTS latency-quality mode: normal, balanced, or low (s3-pro-free falls back to balanced)."
+  normalize:
+    type: bool
+    default: true
+    description: "Enable Fish Audio context-aware text normalization."
+  auto_audio_tags:
+    type: bool
+    default: true
+    description: "Automatically splice Fish Audio [bracket] emotion/delivery cues via auxiliary.fish_audio_tags during whole-clip synthesize() (PCM stream() stays raw for low first-byte latency)."
+  tag_persona:
+    type: str
+    default: ""
+    description: "Optional persona/tone hint guiding automatic [bracket] emotion tags."
+  max_auto_audio_tags:
+    type: int
+    default: 4
+    description: "Maximum automatic [bracket] tags per chunk (optional; dynamic default when unset)."
+  format:
+    type: str
+    default: "mp3"
+    description: "Default synthesis format when caller does not pin one (mp3, wav, opus, pcm)."
+  timeout:
+    type: float
+    default: 60.0
+    description: "HTTP request timeout in seconds."
